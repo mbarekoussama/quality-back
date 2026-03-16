@@ -1,7 +1,9 @@
 using back.Domain.Entities;
 using back.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using System.Linq;
 using System.Text.Json;
 
 namespace back.Infrastructure.Configurations;
@@ -41,6 +43,13 @@ public class UtilisateurConfiguration : IEntityTypeConfiguration<Utilisateur>
 public class ProcessusConfiguration : IEntityTypeConfiguration<Domain.Entities.Processus>
 {
     private static readonly JsonSerializerOptions _jsonOpts = new();
+    private static readonly ValueComparer<List<string>> _listComparer =
+        new(
+            (a, b) => a != null && b != null ? a.SequenceEqual(b) : a == b,
+            list => list == null
+                ? 0
+                : list.Aggregate(0, (hash, item) => HashCode.Combine(hash, item == null ? 0 : item.GetHashCode())),
+            list => list == null ? new List<string>() : list.ToList());
 
     public void Configure(EntityTypeBuilder<Domain.Entities.Processus> b)
     {
@@ -77,11 +86,13 @@ public class ProcessusConfiguration : IEntityTypeConfiguration<Domain.Entities.P
         EntityTypeBuilder<Domain.Entities.Processus> b,
         System.Linq.Expressions.Expression<System.Func<Domain.Entities.Processus, List<string>>> prop)
     {
-        b.Property(prop)
+        var property = b.Property(prop)
             .HasConversion(
                 v => JsonSerializer.Serialize(v, _jsonOpts),
                 v => JsonSerializer.Deserialize<List<string>>(v, _jsonOpts) ?? new List<string>())
             .HasColumnType("text");
+
+        property.Metadata.SetValueComparer(_listComparer);
     }
 }
 

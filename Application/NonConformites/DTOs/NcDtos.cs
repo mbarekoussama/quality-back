@@ -8,10 +8,10 @@ public record NcListItemDto(
     string   Type,
     Guid     ProcessusId,
     string   ProcessusNom,
-    string   Source,          // enum name: AUDIT | POINT_CONTROLE | RECLAMATION | AUTRE
-    string   Gravite,         // enum name: MINEURE | MAJEURE | CRITIQUE
-    string   Statut,          // enum name: OUVERTE | ANALYSE | ACTION_EN_COURS | CLOTUREE
-    int      Avancement,      // computed 0-100
+    string   Source,
+    string   Gravite,
+    string   Statut,
+    int      Avancement,
     Guid     ResponsableId,
     string   ResponsableNom,
     string   ResponsableInitiales,
@@ -30,13 +30,48 @@ public record ActionCorrectiveDto(
     string    ResponsableInitiales,
     string    ResponsableCouleur,
     DateTime  DateEcheance,
-    string    Statut,         // enum name: PLANIFIEE | EN_COURS | REALISEE | VERIFIEE
+    string    Statut,
     DateTime? DateRealisation
+);
+
+// Full list item for the dedicated /api/actions-correctives endpoint
+public record ActionCorrectiveListItemDto(
+    Guid      Id,
+    Guid      NonConformiteId,
+    string    NcReference,
+    string    NcDescription,
+    string    Type,
+    string    Description,
+    Guid      ResponsableId,
+    string    ResponsableNom,
+    string    ResponsableInitiales,
+    string    ResponsableCouleur,
+    DateTime  DateEcheance,
+    string    Statut,
+    DateTime? DateRealisation
+);
+
+// Detail DTO for single AC
+public record ActionCorrectiveDetailDto(
+    Guid      Id,
+    Guid      NonConformiteId,
+    string    NcReference,
+    string    NcDescription,
+    string    Type,
+    string    Description,
+    Guid      ResponsableId,
+    string    ResponsableNom,
+    string    ResponsableInitiales,
+    string    ResponsableCouleur,
+    DateTime  DateEcheance,
+    string    Statut,
+    DateTime? DateRealisation,
+    Guid?     PreuveEnregistrementId
 );
 
 public record AnalyseCauseDto(
     Guid     Id,
-    string   MethodeAnalyse, // enum name: _5M | ISHIKAWA | _5WHY | AUTRE
+    string   MethodeAnalyse,
     string   Description,
     DateTime DateAnalyse,
     Guid     AnalyseParId,

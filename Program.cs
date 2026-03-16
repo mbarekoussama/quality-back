@@ -126,6 +126,8 @@ app.MapProcessus();
 app.MapDocuments();
 app.MapProcedures();
 app.MapNonConformites();
+app.MapActionsCorrectives();
+app.MapIndicateurs();
 app.MapUtilisateurs();
 
 app.Run();

@@ -180,3 +180,82 @@ public class GetNcByIdHandler(IApplicationDbContext db)
         _                       => 0
     };
 }
+
+// ── Get All Actions Correctives ────────────────────────────────────────────────────
+public class GetAllActionsCorrectivesHandler(IApplicationDbContext db)
+    : IRequestHandler<GetAllActionsCorrectivesQuery, PagedResult<ActionCorrectiveListItemDto>>
+{
+    public async Task<PagedResult<ActionCorrectiveListItemDto>> Handle(
+        GetAllActionsCorrectivesQuery query, CancellationToken ct)
+    {
+        var q = db.ActionsCorrectives
+            .Include(a => a.NonConformite)
+            .Include(a => a.Responsable)
+            .Where(a => a.NonConformite.OrganisationId == query.OrganisationId)
+            .AsQueryable();
+
+        if (query.NcId.HasValue)
+            q = q.Where(a => a.NonConformiteId == query.NcId.Value);
+
+        if (!string.IsNullOrWhiteSpace(query.StatutFilter)
+            && Enum.TryParse<StatutAction>(query.StatutFilter, out var sv))
+            q = q.Where(a => a.Statut == sv);
+
+        var total = await q.CountAsync(ct);
+        var items  = await q
+            .OrderByDescending(a => a.DateEcheance)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .ToListAsync(ct);
+
+        var dtos = items.Select(a => new ActionCorrectiveListItemDto(
+            Id:                   a.Id,
+            NonConformiteId:      a.NonConformiteId,
+            NcReference:          a.NonConformite.Reference,
+            NcDescription:        a.NonConformite.Description,
+            Type:                 a.Type,
+            Description:          a.Description,
+            ResponsableId:        a.ResponsableId,
+            ResponsableNom:       $"{a.Responsable.Prenom} {a.Responsable.Nom}",
+            ResponsableInitiales: a.Responsable.Initiales(),
+            ResponsableCouleur:   a.Responsable.Couleur(),
+            DateEcheance:         a.DateEcheance,
+            Statut:               a.Statut.ToString(),
+            DateRealisation:      a.DateRealisation
+        )).ToList();
+
+        return new PagedResult<ActionCorrectiveListItemDto>(dtos, total, query.Page, query.PageSize);
+    }
+}
+
+// ── Get Action Corrective By Id ────────────────────────────────────────────────────
+public class GetActionCorrectiveByIdHandler(IApplicationDbContext db)
+    : IRequestHandler<GetActionCorrectiveByIdQuery, ActionCorrectiveDetailDto>
+{
+    public async Task<ActionCorrectiveDetailDto> Handle(
+        GetActionCorrectiveByIdQuery query, CancellationToken ct)
+    {
+        var a = await db.ActionsCorrectives
+            .Include(x => x.NonConformite)
+            .Include(x => x.Responsable)
+            .FirstOrDefaultAsync(x => x.Id == query.Id, ct)
+            ?? throw new KeyNotFoundException($"ActionCorrective {query.Id} introuvable.");
+
+        return new ActionCorrectiveDetailDto(
+            Id:                   a.Id,
+            NonConformiteId:      a.NonConformiteId,
+            NcReference:          a.NonConformite.Reference,
+            NcDescription:        a.NonConformite.Description,
+            Type:                 a.Type,
+            Description:          a.Description,
+            ResponsableId:        a.ResponsableId,
+            ResponsableNom:       $"{a.Responsable.Prenom} {a.Responsable.Nom}",
+            ResponsableInitiales: a.Responsable.Initiales(),
+            ResponsableCouleur:   a.Responsable.Couleur(),
+            DateEcheance:         a.DateEcheance,
+            Statut:               a.Statut.ToString(),
+            DateRealisation:      a.DateRealisation,
+            PreuveEnregistrementId: a.PreuveEnregistrementId
+        );
+    }
+}

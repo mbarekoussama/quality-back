@@ -32,6 +32,7 @@ public class CreateNcHandler(IApplicationDbContext db)
             ResponsableTraitementId    = cmd.ResponsableTraitementId,
             DetecteParId               = cmd.DetecteParId,
             DateDetection              = DateTime.UtcNow,
+            DateEcheance               = DateTimeHelpers.NormalizeUtc(cmd.DateEcheance),
             Statut                     = StatutNC.OUVERTE
         };
 
@@ -67,6 +68,7 @@ public class UpdateNcHandler(IApplicationDbContext db)
         nc.Source                   = cmd.Source;
         nc.Gravite                  = cmd.Gravite;
         nc.ResponsableTraitementId  = cmd.ResponsableTraitementId;
+        nc.DateEcheance             = DateTimeHelpers.NormalizeUtc(cmd.DateEcheance);
 
         await db.SaveChangesAsync(ct);
     }
@@ -164,7 +166,7 @@ public class AddActionCorrectiveHandler(IApplicationDbContext db)
             Type            = cmd.Type,
             Description     = cmd.Description,
             ResponsableId   = cmd.ResponsableId,
-            DateEcheance    = cmd.DateEcheance,
+            DateEcheance    = DateTimeHelpers.NormalizeUtc(cmd.DateEcheance),
             Statut          = StatutAction.PLANIFIEE
         };
 
@@ -204,4 +206,47 @@ public class UpdateActionCorrectiveStatutHandler(IApplicationDbContext db)
 
         await db.SaveChangesAsync(ct);
     }
+}
+
+// ── Update Action Corrective (full) ───────────────────────────────────────────────
+public class UpdateActionCorrectiveHandler(IApplicationDbContext db)
+    : IRequestHandler<UpdateActionCorrectiveCommand>
+{
+    public async Task Handle(UpdateActionCorrectiveCommand cmd, CancellationToken ct)
+    {
+        var action = await db.ActionsCorrectives.FindAsync([cmd.Id], ct)
+            ?? throw new KeyNotFoundException($"ActionCorrective {cmd.Id} introuvable.");
+
+        action.Type           = cmd.Type;
+        action.Description    = cmd.Description;
+        action.ResponsableId  = cmd.ResponsableId;
+        action.DateEcheance   = DateTimeHelpers.NormalizeUtc(cmd.DateEcheance);
+
+        await db.SaveChangesAsync(ct);
+    }
+}
+
+// ── Delete Action Corrective ──────────────────────────────────────────────────────
+public class DeleteActionCorrectiveHandler(IApplicationDbContext db)
+    : IRequestHandler<DeleteActionCorrectiveCommand>
+{
+    public async Task Handle(DeleteActionCorrectiveCommand cmd, CancellationToken ct)
+    {
+        var action = await db.ActionsCorrectives.FindAsync([cmd.Id], ct)
+            ?? throw new KeyNotFoundException($"ActionCorrective {cmd.Id} introuvable.");
+
+        db.ActionsCorrectives.Remove(action);
+        await db.SaveChangesAsync(ct);
+    }
+}
+
+internal static class DateTimeHelpers
+{
+    public static DateTime NormalizeUtc(DateTime value) =>
+        value.Kind switch
+        {
+            DateTimeKind.Utc   => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _                  => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+        };
 }

@@ -56,3 +56,13 @@ public record UpdateActionCorrectiveStatutCommand(
     Guid         ActionId,
     StatutAction NouveauStatut
 ) : IRequest;
+
+public record UpdateActionCorrectiveCommand(
+    Guid     Id,
+    string   Type,
+    string   Description,
+    Guid     ResponsableId,
+    DateTime DateEcheance
+) : IRequest;
+
+public record DeleteActionCorrectiveCommand(Guid Id) : IRequest;
