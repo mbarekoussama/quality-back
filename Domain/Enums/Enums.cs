@@ -36,3 +36,20 @@ public enum MethodeAnalyse { _5M, ISHIKAWA, _5WHY, AUTRE }
 
 // ActionCorrective
 public enum StatutAction { PLANIFIEE, EN_COURS, REALISEE, VERIFIEE }
+
+// Notifications
+public enum NotificationType
+{
+    SYSTEM,
+    ROLE_CHANGE,
+    NON_CONFORMITE,
+    ACTION_CORRECTIVE,
+    INDICATEUR,
+    DOCUMENT,
+    PROCEDURE,
+    PROCESSUS
+}
+
+public enum NotificationPriority { INFO, WARNING, CRITICAL }
+
+public enum NotificationFrequency { IMMEDIATE, DAILY, WEEKLY, MONTHLY }

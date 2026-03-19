@@ -18,11 +18,20 @@ public class RegisterHandler(IApplicationDbContext db, IConfiguration config)
 {
     public async Task<LoginResponseDto> Handle(RegisterCommand request, CancellationToken ct)
     {
-        // Validate organisation
+        var organisationCode = request.OrganisationCode.Trim().ToUpper();
+        var organisationName = request.OrganisationName.Trim();
+
+        // Validate organisation by code and name
         var org = await db.Organisations.FirstOrDefaultAsync(
-            o => o.Code == request.OrganisationCode.ToUpper() &&
-                 o.Statut == StatutOrganisation.ACTIF, ct)
-            ?? throw new KeyNotFoundException($"Organisation avec le code \"{request.OrganisationCode}\" introuvable.");
+            o => o.Statut == StatutOrganisation.ACTIF && o.Code == organisationCode,
+            ct)
+            ?? throw new KeyNotFoundException($"Organisation avec le code \"{organisationCode}\" introuvable.");
+
+        if (!string.Equals(org.Nom.Trim(), organisationName, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "Le nom de l'organisation ne correspond pas au code fourni.");
+        }
 
         // Duplicate email check
         if (await db.Utilisateurs.AnyAsync(u => u.Email == request.Email, ct))
@@ -36,7 +45,7 @@ public class RegisterHandler(IApplicationDbContext db, IConfiguration config)
             Prenom         = request.Prenom,
             Email          = request.Email,
             MotDePasseHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
-            Fonction       = request.Fonction,
+            Fonction       = null,
             RoleGlobal     = request.Role,
             Actif          = true,
             DateCreation   = DateTime.UtcNow
@@ -53,7 +62,7 @@ public class RegisterHandler(IApplicationDbContext db, IConfiguration config)
             RoleGlobal.ADMIN_ORG       => "Admin",
             RoleGlobal.RESPONSABLE_SMQ => "Responsable Qualité",
             RoleGlobal.AUDITEUR        => "Auditeur",
-            _                          => "Pilote"
+            _                          => "Utilisateur"
         };
 
         var couleur = user.RoleGlobal switch

@@ -462,6 +462,106 @@ namespace back.Infrastructure.Migrations
                     b.ToTable("NonConformites", (string)null);
                 });
 
+            modelBuilder.Entity("back.Domain.Entities.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Route")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "IsRead", "CreatedAt");
+
+                    b.ToTable("Notifications", (string)null);
+                });
+
+            modelBuilder.Entity("back.Domain.Entities.NotificationPreference", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<bool>("OnlyHighPriority")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ReceiveActionCorrective")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ReceiveDocument")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ReceiveIndicateur")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ReceiveNonConformite")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ReceiveProcedure")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ReceiveProcessus")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ReceiveRoleChange")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ReceiveSystem")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("NotificationPreferences", (string)null);
+                });
+
             modelBuilder.Entity("back.Domain.Entities.Organisation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1031,6 +1131,28 @@ namespace back.Infrastructure.Migrations
                     b.Navigation("ResponsableTraitement");
                 });
 
+            modelBuilder.Entity("back.Domain.Entities.Notification", b =>
+                {
+                    b.HasOne("back.Domain.Entities.Utilisateur", "User")
+                        .WithMany("Notifications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("back.Domain.Entities.NotificationPreference", b =>
+                {
+                    b.HasOne("back.Domain.Entities.Utilisateur", "User")
+                        .WithOne("NotificationPreference")
+                        .HasForeignKey("back.Domain.Entities.NotificationPreference", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("back.Domain.Entities.PointControle", b =>
                 {
                     b.HasOne("back.Domain.Entities.Processus", "Processus")
@@ -1206,6 +1328,13 @@ namespace back.Infrastructure.Migrations
                     b.Navigation("PointsControle");
 
                     b.Navigation("Procedures");
+                });
+
+            modelBuilder.Entity("back.Domain.Entities.Utilisateur", b =>
+                {
+                    b.Navigation("NotificationPreference");
+
+                    b.Navigation("Notifications");
                 });
 #pragma warning restore 612, 618
         }

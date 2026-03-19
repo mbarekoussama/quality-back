@@ -375,3 +375,41 @@ public class HistoriqueNCConfiguration : IEntityTypeConfiguration<HistoriqueNC>
         b.ToTable("HistoriquesNC");
     }
 }
+
+public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
+{
+    public void Configure(EntityTypeBuilder<Notification> b)
+    {
+        b.HasKey(n => n.Id);
+        b.Property(n => n.Type).HasConversion<string>().HasMaxLength(30);
+        b.Property(n => n.Priority).HasConversion<string>().HasMaxLength(20);
+        b.Property(n => n.Title).IsRequired().HasMaxLength(200);
+        b.Property(n => n.Message).IsRequired().HasMaxLength(2000);
+        b.Property(n => n.Route).HasMaxLength(300);
+        b.Property(n => n.MetadataJson).HasColumnType("text");
+        b.HasIndex(n => new { n.UserId, n.IsRead, n.CreatedAt });
+
+        b.HasOne(n => n.User)
+            .WithMany(u => u.Notifications)
+            .HasForeignKey(n => n.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        b.ToTable("Notifications");
+    }
+}
+
+public class NotificationPreferenceConfiguration : IEntityTypeConfiguration<NotificationPreference>
+{
+    public void Configure(EntityTypeBuilder<NotificationPreference> b)
+    {
+        b.HasKey(p => p.UserId);
+        b.Property(p => p.Frequency).HasConversion<string>().HasMaxLength(20);
+
+        b.HasOne(p => p.User)
+            .WithOne(u => u.NotificationPreference)
+            .HasForeignKey<NotificationPreference>(p => p.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        b.ToTable("NotificationPreferences");
+    }
+}

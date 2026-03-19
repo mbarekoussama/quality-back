@@ -1,8 +1,10 @@
 using back.Application.Procedures.Commands;
 using back.Application.Procedures.DTOs;
 using back.Application.Procedures.Queries;
+using back.Application.Common.Interfaces;
 using back.Domain.Enums;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace back.Api.Endpoints;
 
@@ -56,10 +58,42 @@ public static class ProcedureEndpoints
         .WithSummary("Créer une procédure");
 
         // PUT /api/procedures/{id}
-        g.MapPut("/{id:guid}", async (Guid id, UpdateProcedureCommand cmd, ISender sender) =>
+        g.MapPut("/{id:guid}", async (
+            Guid id,
+            UpdateProcedureCommand cmd,
+            ISender sender,
+            IApplicationDbContext db,
+            INotificationService notifications,
+            CancellationToken ct) =>
         {
             if (id != cmd.Id) return Results.BadRequest("Id mismatch.");
             await sender.Send(cmd);
+
+            var procedure = await db.Procedures
+                .Where(p => p.Id == id)
+                .Select(p => new
+                {
+                    p.Code,
+                    p.Titre,
+                    ProcessusId = p.ProcessusId,
+                    OrganisationId = p.Processus.OrganisationId,
+                    PiloteId = p.Processus.PiloteId
+                })
+                .FirstOrDefaultAsync(ct);
+
+            if (procedure is not null)
+            {
+                await notifications.NotifyUsersAsync(
+                    procedure.OrganisationId,
+                    [procedure.PiloteId],
+                    NotificationType.PROCEDURE,
+                    NotificationPriority.INFO,
+                    $"Procédure mise à jour: {procedure.Code}",
+                    $"La procédure \"{procedure.Titre}\" a été modifiée.",
+                    $"/procedures/{id}",
+                    ct);
+            }
+
             return Results.NoContent();
         })
         .WithSummary("Modifier une procédure");

@@ -23,6 +23,8 @@ public interface IApplicationDbContext
     DbSet<AnalyseCauseNC>             AnalysesCausesNC            { get; }
     DbSet<ActionCorrective>           ActionsCorrectives          { get; }
     DbSet<HistoriqueNC>               HistoriquesNC               { get; }
+    DbSet<Notification>               Notifications               { get; }
+    DbSet<NotificationPreference>     NotificationPreferences     { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

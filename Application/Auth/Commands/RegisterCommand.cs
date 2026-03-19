@@ -9,7 +9,7 @@ public record RegisterCommand(
     string    Prenom,
     string    Email,
     string    Password,
+    string    OrganisationName,
     string    OrganisationCode,
-    string?   Fonction,
     RoleGlobal Role = RoleGlobal.UTILISATEUR
 ) : IRequest<LoginResponseDto>;

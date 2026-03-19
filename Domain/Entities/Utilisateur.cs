@@ -14,4 +14,7 @@ public class Utilisateur : BaseEntity
     public RoleGlobal RoleGlobal { get; set; } = RoleGlobal.UTILISATEUR;
     public bool Actif { get; set; } = true;
     public DateTime DateCreation { get; set; } = DateTime.UtcNow;
+
+    public ICollection<Notification> Notifications { get; set; } = [];
+    public NotificationPreference? NotificationPreference { get; set; }
 }

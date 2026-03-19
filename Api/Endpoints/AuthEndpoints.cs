@@ -1,5 +1,4 @@
 using back.Application.Auth.Commands;
-using back.Domain.Enums;
 using MediatR;
 
 namespace back.Api.Endpoints;
@@ -25,9 +24,8 @@ public static class AuthEndpoints
                 body.Prenom,
                 body.Email,
                 body.Password,
-                body.OrganisationCode,
-                body.Fonction,
-                body.Role
+                body.OrganisationName,
+                body.OrganisationCode
             ));
             return Results.Created("/api/auth/me", result);
         });
@@ -40,8 +38,7 @@ public static class AuthEndpoints
         string     Prenom,
         string     Email,
         string     Password,
-        string     OrganisationCode,
-        string?    Fonction,
-        RoleGlobal Role = RoleGlobal.UTILISATEUR
+        string     OrganisationName,
+        string     OrganisationCode
     );
 }

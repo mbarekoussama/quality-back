@@ -149,7 +149,6 @@ D:\version.2\back\bin\Debug\net10.0\Humanizer.dll
 D:\version.2\back\bin\Debug\net10.0\MediatR.dll
 D:\version.2\back\bin\Debug\net10.0\MediatR.Contracts.dll
 D:\version.2\back\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
-D:\version.2\back\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll
 D:\version.2\back\bin\Debug\net10.0\Microsoft.Build.Framework.dll
 D:\version.2\back\bin\Debug\net10.0\Microsoft.CodeAnalysis.dll
 D:\version.2\back\bin\Debug\net10.0\Microsoft.CodeAnalysis.CSharp.dll
@@ -382,3 +381,6 @@ D:\version.2\back\bin\tempbuild\ru\Microsoft.CodeAnalysis.Workspaces.MSBuild.res
 D:\version.2\back\bin\tempbuild\tr\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 D:\version.2\back\bin\tempbuild\zh-Hans\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 D:\version.2\back\bin\tempbuild\zh-Hant\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\version.2\back\bin\Debug\net10.0\Swashbuckle.AspNetCore.Swagger.dll
+D:\version.2\back\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerGen.dll
+D:\version.2\back\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerUI.dll

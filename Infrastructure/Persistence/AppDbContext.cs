@@ -26,6 +26,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<AnalyseCauseNC> AnalysesCausesNC => Set<AnalyseCauseNC>();
     public DbSet<ActionCorrective> ActionsCorrectives => Set<ActionCorrective>();
     public DbSet<HistoriqueNC> HistoriquesNC => Set<HistoriqueNC>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

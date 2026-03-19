@@ -1,8 +1,10 @@
 using back.Application.Processus.Commands;
 using back.Application.Processus.DTOs;
 using back.Application.Processus.Queries;
+using back.Application.Common.Interfaces;
 using back.Domain.Enums;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace back.Api.Endpoints;
 
@@ -67,12 +69,36 @@ public static class ProcessusEndpoints
 
         // PUT /api/processus/{id}
         g.MapPut("/{id:guid}", async (
-            Guid id, UpdateProcessusCommand cmd, ISender sender) =>
+            Guid id,
+            UpdateProcessusCommand cmd,
+            ISender sender,
+            IApplicationDbContext db,
+            INotificationService notifications,
+            CancellationToken ct) =>
         {
             if (id != cmd.Id) return Results.BadRequest("Id mismatch.");
             try
             {
                 await sender.Send(cmd);
+
+                var processus = await db.Processus
+                    .Where(p => p.Id == id)
+                    .Select(p => new { p.OrganisationId, p.PiloteId, p.Code, p.Nom })
+                    .FirstOrDefaultAsync(ct);
+
+                if (processus is not null)
+                {
+                    await notifications.NotifyUsersAsync(
+                        processus.OrganisationId,
+                        [processus.PiloteId],
+                        NotificationType.PROCESSUS,
+                        NotificationPriority.INFO,
+                        $"Processus mis à jour: {processus.Code}",
+                        $"Le processus \"{processus.Nom}\" a été modifié.",
+                        $"/processus/{id}",
+                        ct);
+                }
+
                 return Results.NoContent();
             }
             catch (KeyNotFoundException)

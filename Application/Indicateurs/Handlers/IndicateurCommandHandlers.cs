@@ -72,7 +72,7 @@ public class DeleteIndicateurHandler(IApplicationDbContext db)
     }
 }
 
-public class AddIndicateurValeurHandler(IApplicationDbContext db)
+public class AddIndicateurValeurHandler(IApplicationDbContext db, INotificationService notifications)
     : IRequestHandler<AddIndicateurValeurCommand, Guid>
 {
     public async Task<Guid> Handle(AddIndicateurValeurCommand cmd, CancellationToken ct)
@@ -95,6 +95,31 @@ public class AddIndicateurValeurHandler(IApplicationDbContext db)
 
         db.IndicateursValeurs.Add(valeur);
         await db.SaveChangesAsync(ct);
+
+        if (cmd.Valeur < indicateur.ValeurCible)
+        {
+            var isCritical = cmd.Valeur <= indicateur.SeuilAlerte;
+            var priority = isCritical ? NotificationPriority.CRITICAL : NotificationPriority.WARNING;
+
+            var title = isCritical
+                ? $"Alerte critique indicateur {indicateur.Code}"
+                : $"Alerte indicateur {indicateur.Code}";
+
+            var message =
+                $"Valeur mesurée: {cmd.Valeur} {indicateur.Unite}. Cible: {indicateur.ValeurCible}. " +
+                $"Fréquence: {indicateur.FrequenceMesure}.";
+
+            await notifications.NotifyRoleAsync(
+                indicateur.OrganisationId,
+                RoleGlobal.RESPONSABLE_SMQ,
+                NotificationType.INDICATEUR,
+                priority,
+                title,
+                message,
+                "/indicateurs",
+                ct);
+        }
+
         return valeur.Id;
     }
 }

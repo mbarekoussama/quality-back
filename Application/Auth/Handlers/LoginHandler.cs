@@ -34,7 +34,7 @@ public class LoginHandler(IApplicationDbContext db, IConfiguration config)
             RoleGlobal.ADMIN_ORG       => "Admin",
             RoleGlobal.RESPONSABLE_SMQ => "Responsable Qualité",
             RoleGlobal.AUDITEUR        => "Auditeur",
-            _                          => "Pilote"
+            _                          => "Utilisateur"
         };
 
         var couleur = user.RoleGlobal switch

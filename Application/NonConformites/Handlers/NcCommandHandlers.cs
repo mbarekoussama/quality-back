@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace back.Application.NonConformites.Handlers;
 
 // ── Create ──────────────────────────────────────────────────────────────────────
-public class CreateNcHandler(IApplicationDbContext db)
+public class CreateNcHandler(IApplicationDbContext db, INotificationService notifications)
     : IRequestHandler<CreateNcCommand, Guid>
 {
     public async Task<Guid> Handle(CreateNcCommand cmd, CancellationToken ct)
@@ -49,6 +49,35 @@ public class CreateNcHandler(IApplicationDbContext db)
         });
 
         await db.SaveChangesAsync(ct);
+
+        var responsableQualiteIds = await db.Utilisateurs
+            .Where(u =>
+                u.Actif &&
+                u.OrganisationId == cmd.OrganisationId &&
+                u.RoleGlobal == RoleGlobal.RESPONSABLE_SMQ)
+            .Select(u => u.Id)
+            .ToListAsync(ct);
+
+        var piloteProcessusId = await db.Processus
+            .Where(p => p.Id == cmd.ProcessusId)
+            .Select(p => p.PiloteId)
+            .FirstOrDefaultAsync(ct);
+
+        var recipients = responsableQualiteIds
+            .Append(piloteProcessusId)
+            .Distinct()
+            .ToArray();
+
+        await notifications.NotifyUsersAsync(
+            cmd.OrganisationId,
+            recipients,
+            NotificationType.NON_CONFORMITE,
+            cmd.Gravite == GraviteNC.CRITIQUE ? NotificationPriority.CRITICAL : NotificationPriority.WARNING,
+            $"Nouvelle NC {reference}",
+            "Une non-conformité a été enregistrée et nécessite un suivi.",
+            "/non-conformites",
+            ct);
+
         return nc.Id;
     }
 }
@@ -152,7 +181,7 @@ public class AddAnalyseCauseHandler(IApplicationDbContext db)
 }
 
 // ── Add Action Corrective ─────────────────────────────────────────────────────────
-public class AddActionCorrectiveHandler(IApplicationDbContext db)
+public class AddActionCorrectiveHandler(IApplicationDbContext db, INotificationService notifications)
     : IRequestHandler<AddActionCorrectiveCommand, Guid>
 {
     public async Task<Guid> Handle(AddActionCorrectiveCommand cmd, CancellationToken ct)
@@ -187,17 +216,43 @@ public class AddActionCorrectiveHandler(IApplicationDbContext db)
         }
 
         await db.SaveChangesAsync(ct);
+
+        var responsableQualiteIds = await db.Utilisateurs
+            .Where(u =>
+                u.Actif &&
+                u.OrganisationId == nc.OrganisationId &&
+                u.RoleGlobal == RoleGlobal.RESPONSABLE_SMQ)
+            .Select(u => u.Id)
+            .ToListAsync(ct);
+
+        var recipients = responsableQualiteIds
+            .Append(cmd.ResponsableId)
+            .Distinct()
+            .ToArray();
+
+        await notifications.NotifyUsersAsync(
+            nc.OrganisationId,
+            recipients,
+            NotificationType.ACTION_CORRECTIVE,
+            NotificationPriority.WARNING,
+            "Nouvelle action corrective",
+            $"Une action corrective a été planifiée pour la NC {nc.Reference}.",
+            "/actions-correctives",
+            ct);
+
         return action.Id;
     }
 }
 
 // ── Update Action Statut ──────────────────────────────────────────────────────────
-public class UpdateActionCorrectiveStatutHandler(IApplicationDbContext db)
+public class UpdateActionCorrectiveStatutHandler(IApplicationDbContext db, INotificationService notifications)
     : IRequestHandler<UpdateActionCorrectiveStatutCommand>
 {
     public async Task Handle(UpdateActionCorrectiveStatutCommand cmd, CancellationToken ct)
     {
-        var action = await db.ActionsCorrectives.FindAsync([cmd.ActionId], ct)
+        var action = await db.ActionsCorrectives
+            .Include(a => a.NonConformite)
+            .FirstOrDefaultAsync(a => a.Id == cmd.ActionId, ct)
             ?? throw new KeyNotFoundException($"ActionCorrective {cmd.ActionId} introuvable.");
 
         action.Statut = cmd.NouveauStatut;
@@ -205,6 +260,29 @@ public class UpdateActionCorrectiveStatutHandler(IApplicationDbContext db)
             action.DateRealisation = DateTime.UtcNow;
 
         await db.SaveChangesAsync(ct);
+
+        var organisationId = action.NonConformite.OrganisationId;
+        var responsableQualiteIds = await db.Utilisateurs
+            .Where(u =>
+                u.Actif &&
+                u.OrganisationId == organisationId &&
+                u.RoleGlobal == RoleGlobal.RESPONSABLE_SMQ)
+            .Select(u => u.Id)
+            .ToListAsync(ct);
+
+        var priority = cmd.NouveauStatut is StatutAction.REALISEE or StatutAction.VERIFIEE
+            ? NotificationPriority.INFO
+            : NotificationPriority.WARNING;
+
+        await notifications.NotifyUsersAsync(
+            organisationId,
+            responsableQualiteIds.Append(action.ResponsableId),
+            NotificationType.ACTION_CORRECTIVE,
+            priority,
+            "Mise à jour action corrective",
+            $"L'action corrective liée à {action.NonConformite.Reference} est passée au statut {cmd.NouveauStatut}.",
+            "/actions-correctives",
+            ct);
     }
 }
 
