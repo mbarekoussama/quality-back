@@ -168,5 +168,6 @@ app.MapActionsCorrectives();
 app.MapIndicateurs();
 app.MapUtilisateurs();
 app.MapNotifications();
+app.MapPlatformSettings();
 
 app.Run();

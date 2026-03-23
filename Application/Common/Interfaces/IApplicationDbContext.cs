@@ -25,6 +25,7 @@ public interface IApplicationDbContext
     DbSet<HistoriqueNC>               HistoriquesNC               { get; }
     DbSet<Notification>               Notifications               { get; }
     DbSet<NotificationPreference>     NotificationPreferences     { get; }
+    DbSet<PlatformSettings>           PlatformSettings            { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

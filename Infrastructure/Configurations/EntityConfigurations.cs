@@ -413,3 +413,22 @@ public class NotificationPreferenceConfiguration : IEntityTypeConfiguration<Noti
         b.ToTable("NotificationPreferences");
     }
 }
+
+public class PlatformSettingsConfiguration : IEntityTypeConfiguration<PlatformSettings>
+{
+    public void Configure(EntityTypeBuilder<PlatformSettings> b)
+    {
+        b.HasKey(p => p.Id);
+        b.Property(p => p.PlatformName).IsRequired().HasMaxLength(200);
+        b.Property(p => p.PlatformDescription).HasMaxLength(2000);
+        b.Property(p => p.DefaultLanguage).IsRequired().HasMaxLength(10);
+        b.Property(p => p.Timezone).IsRequired().HasMaxLength(100);
+        b.Property(p => p.DashboardDefaultPeriod).IsRequired().HasMaxLength(20);
+        b.Property(p => p.SupportEmail).HasMaxLength(200);
+        b.Property(p => p.SupportPhone).HasMaxLength(50);
+        b.Property(p => p.WebsiteUrl).HasMaxLength(300);
+        b.Property(p => p.LogoUrl).HasMaxLength(300);
+
+        b.ToTable("PlatformSettings");
+    }
+}

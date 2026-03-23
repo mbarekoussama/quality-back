@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "d:\\version.2\\back\\back.csproj": {}
+    "D:\\version.2\\back\\back.csproj": {}
   },
   "projects": {
-    "d:\\version.2\\back\\back.csproj": {
+    "D:\\version.2\\back\\back.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "d:\\version.2\\back\\back.csproj",
+        "projectUniqueName": "D:\\version.2\\back\\back.csproj",
         "projectName": "back",
-        "projectPath": "d:\\version.2\\back\\back.csproj",
+        "projectPath": "D:\\version.2\\back\\back.csproj",
         "packagesPath": "C:\\Users\\mbare\\.nuget\\packages\\",
-        "outputPath": "d:\\version.2\\back\\obj\\",
+        "outputPath": "D:\\version.2\\back\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\mbare\\AppData\\Roaming\\NuGet\\NuGet.Config"
